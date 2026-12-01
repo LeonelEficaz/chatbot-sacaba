@@ -1436,7 +1436,7 @@ def hablado_quechua(texto):
 # COMANDOS DE IDIOMA ("habla quechua", "responde en castellano"...)
 # ---------------------------------------------------------------------
 _LANG_QU_RE = re.compile(
-    r"\b(?:habla|hablar|hablame|hablenos|responde|respondeme|contesta|contestame|"
+    r"\b(?:habla|hablas|hablar|hablame|hablenos|responde|respondeme|contesta|contestame|"
     r"cambia|cambiate|ponte|parla|rimay|rimaykuy|rimaykuway|rimariy|rimasunchik)\b"
     r"[^.!?\n]{0,40}\b(?:quechua|quichua|qhichwa|qhechwa|runasimi|kichwa|kechua)\b"
     r"|\b(?:en|al|hacia)\s+(?:quechua|quichua|qhichwa|runasimi|kichwa|kechua)\b"
@@ -1560,6 +1560,7 @@ _QU_FRASES = {
     "trami te": "tramite", "trami te kuna": "tramitekuna",
     "tramite cuna": "tramitekuna", "tramite kuna": "tramitekuna",
     "tramites cuna": "tramitekuna", "tramite kunata": "tramitekuna",
+    "tramite cunatana": "tramitekuna", "tramite cuna ta na": "tramitekuna",
     "carnet yta": "carnetyta", "carnet ta": "carnetta",
     "licencia ta": "licenciata", "licencia yta": "licenciayta",
     "paga yta": "pagayta", "paga na": "pagana",
@@ -1593,6 +1594,7 @@ _QU_FIX = {
     "yuspagara": "yusulpayki", "allinllachu": "allillanchu",
     "multacuna": "multakuna", "multakunas": "multakuna",
     "tramitecuna": "tramitekuna", "tramitekunata": "tramitekuna",
+    "cunatana": "kunata", "tramite cunatana": "tramitekuna",
     "tramitescuna": "tramitekuna", "tramitacuna": "tramitekuna",
     "licenciacuna": "licenciakuna", "licenciacunata": "licenciakuna",
     "carnetcuna": "carnetkuna", "carnetcunata": "carnetkuna",
@@ -1622,7 +1624,9 @@ def interpret_quechua(text):
     """
     if not isinstance(text, str):
         return "" if text is None else str(text)
-    t = re.sub(r"\s+", " ", text.strip())
+    # Quitar tildes antes de comparar frases del dictado: "trámite cunatana"
+    # y "tramite cunatana" deben recorrer exactamente la misma ruta.
+    t = normalize(re.sub(r"\s+", " ", text.strip()))
     if not t:
         return t
 

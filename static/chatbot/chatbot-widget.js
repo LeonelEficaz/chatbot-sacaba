@@ -1238,6 +1238,7 @@ var QU_FRASES = {
     'trami te': 'tramite', 'trami te kuna': 'tramitekuna',
     'tramite cuna': 'tramitekuna', 'tramite kuna': 'tramitekuna',
     'tramites cuna': 'tramitekuna', 'tramite kunata': 'tramitekuna',
+    'tramite cunatana': 'tramitekuna', 'tramite cuna ta na': 'tramitekuna',
     'carnet yta': 'carnetyta', 'carnet ta': 'carnetta',
     'licencia ta': 'licenciata', 'licencia yta': 'licenciayta',
     'paga yta': 'pagayta', 'paga na': 'pagana',
@@ -1272,6 +1273,7 @@ function esBaseQuechua(palabra) {
 function interpretarQuechua(texto) {
     var t = String(texto == null ? '' : texto).replace(/\s+/g, ' ').trim();
     if (!t) return t;
+    t = sinAcentos(t);
     t = t.replace(/[A-Za-z\u00c1\u00c9\u00cd\u00d3\u00da\u00d1\u00e1\u00e9\u00ed\u00f3\u00fa\u00f1]+/g, function (w) {
         return QU_FIX[sinAcentos(w)] || w;
     });
@@ -1299,7 +1301,7 @@ function interpretarQuechua(texto) {
 }
 
 /* ===== COMANDOS DE IDIOMA ===== */
-var LANG_QU_RE = /\b(?:habla|hablar|h\u00e1blame|hablame|responde|resp\u00f3ndeme|contesta|c\u00e1mbiate|cambia|ponte|parla|rimay|rimaykuy|rimaykuway|rimariy|rimasunchik)\b[^.!?\n]{0,40}\b(?:quechua|quichua|qhichwa|runasimi|kichwa|kechua)\b|\b(?:en|al|hacia)\s+(?:quechua|quichua|qhichwa|runasimi|kichwa|kechua)\b|\b(?:quechuapi|quechuata|runasimipi)\b/i;
+var LANG_QU_RE = /\b(?:habla|hablas|hablar|h\u00e1blame|hablame|responde|resp\u00f3ndeme|contesta|c\u00e1mbiate|cambia|ponte|parla|rimay|rimaykuy|rimaykuway|rimariy|rimasunchik)\b[^.!?\n]{0,40}\b(?:quechua|quichua|qhichwa|runasimi|kichwa|kechua)\b|\b(?:en|al|hacia)\s+(?:quechua|quichua|qhichwa|runasimi|kichwa|kechua)\b|\b(?:quechuapi|quechuata|runasimipi)\b/i;
 var LANG_ES_RE = /\b(?:habla|hablar|h\u00e1blame|hablame|responde|resp\u00f3ndeme|contesta|c\u00e1mbiate|cambia|ponte|parla)\b[^.!?\n]{0,40}\b(?:espa\u00f1ol|espanol|castellano)\b|\b(?:en|al)\s+(?:espa\u00f1ol|espanol|castellano)\b/i;
 var NO_CMD_RE = /\b(?:como se dice|como digo|traduce|traducir|traducci\u00f3n|traduccion|significa)\b/i;
 
@@ -1317,9 +1319,10 @@ function detectarComandoIdioma(texto) {
     }
     if (LANG_QU_RE.test(t)) return 'qu';
     if (LANG_ES_RE.test(t)) return 'es';
-    // "parlanguichu" a secas: el dictado lo escribe como suena y ninguna
-    // regla ortologica lo atrapa, asi que se compara por fonetica.
-    if (habladoQuechua(t)) return 'qu';
+    // Solo estas formas son órdenes fonéticas de idioma. No usar
+    // habladoQuechua(t) aquí: esa función también reconoce consultas como
+    // "tramitekuna" y no deben convertirse en un simple aviso.
+    if (/^(?:parlanguichu|parlankichu|parlankiman|parlashun|rimariy|rimasunchik|rimaykuy)$/i.test(low)) return 'qu';
     return null;
 }
 

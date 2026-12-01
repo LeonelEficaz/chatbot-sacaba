@@ -768,7 +768,8 @@ function playSound(type) {
 function interpretarQuechua(texto) {
     // Normalización mínima para el widget cuando el servidor tarda o no está
     // disponible. El motor Python aplica el diccionario completo después.
-    var t = String(texto || '').replace(/\s+/g, ' ').trim();
+    var t = String(texto || '').replace(/\s+/g, ' ').trim()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     var frases = {
         'tramite cuna': 'tramitekuna', 'tramite kuna': 'tramitekuna',
         'tramites cuna': 'tramitekuna', 'tramite kunata': 'tramitekuna',
