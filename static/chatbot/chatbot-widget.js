@@ -2337,10 +2337,6 @@ function sendToAI(text, meta) {
         }
         text = interpretarQuechua(consulta);
     }
-    var porVoz = !!(meta && meta.porVoz);
-    var vozQuechua = porVoz && looksQuechua(text);
-    if (S.lang === 'es' && vozQuechua) switchLang('qu', true);
-
     S.busy = true;
     if (!(meta && meta.enVoz)) showTyping();
     syncPanel(text, meta && meta.tramite);
@@ -2351,9 +2347,9 @@ function sendToAI(text, meta) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
             message: text,
-            // Lo dictado se deja detectar al servidor: asi cambia a espanol o
-            // quechua segun lo que realmente hablo el ciudadano.
-            language: vozQuechua ? 'qu' : (porVoz ? 'auto' : (S.lang === 'qu' ? 'qu' : 'auto')),
+            // El modo elegido permanece activo. El servidor aun interpreta
+            // diccionario y fonetica quechua aunque la respuesta deba ser ES.
+            language: S.lang,
             useAI: true,
             history: historial
         })
@@ -2364,11 +2360,8 @@ function sendToAI(text, meta) {
         if (data && data.lang_command && (data.language === 'es' || data.language === 'qu')) {
             switchLang(data.language, true, false);
         }
-        var det = data && (data.detected === 'qu' || data.detected === 'es') ? data.detected : null;
-        if (vozQuechua) det = 'qu';
-        // Por voz se sigue el idioma detectado en los dos sentidos; al escribir
-        // solo se pasa a quechua para no cambiar la pagina por un descuido.
-        if (det && det !== S.lang && (porVoz || det === 'qu')) switchLang(det, true);
+        // `detected` es diagnostico; no cambia el modo activo. Solo un
+        // comando explicito (procesado arriba o por el servidor) puede hacerlo.
         var resp = (data && data.response) || getResp(text);
         addMsg(resp, 'bot');
         S.log.push({ type: 'user', text: text });

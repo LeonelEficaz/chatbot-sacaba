@@ -1272,7 +1272,7 @@ QUECHUA_TOKENS = (
     "yaku", "kunanqa", "kunan", "mana", "manachu", "ari",
     # Verbos y palabras que aparecen al dictar un tramite en quechua.
     "horqoy", "horqoyta", "ruway", "ruwayta", "ruwakun", "ruwana", "qhaway",
-    "willay", "niway", "tapuy", "apay", "pusay", "pagay", "pagayta",
+    "willay", "niway", "nisayki", "nisaq", "tapuy", "apay", "pusay", "pagay", "pagayta",
     "llamkay", "qhatu", "qullqi", "kullki", "wasita", "wasiy",
     "punchaw", "simana", "kasqan", "kanchu", "tiyanchu", "nitaq", "utaq",
     "paykuna", "yupay", "waqaychay", "apamuy", "qhapaq", "tramitayta",
@@ -1296,7 +1296,7 @@ QUECHUA_TOKENS = (
     "ruway", "ruwana", "ruwayta", "horqoy", "horqoyta", "hurqoy",
     "punchay", "punchawkuna", "simanakuna", "watakuna",
     "oficinapi", "oficinaman", "oficinapaq", "documentokuna", "requisitokuna",
-    "yanapaway", "yanapaykuy", "yanapawanki", "rimariy", "qillqamuy",
+    "yanapaway", "yanapaykuy", "yanapawanki", "rimariy", "qillqamuy", "nisayki",
 )
 
 # El dictado escribe una grafia aproximada; los sufijos quechuas delatan el
@@ -1602,6 +1602,7 @@ _QU_FIX = {
     "oficinacuna": "oficinakuna", "oficinapi": "oficinapi",
     "imaynatan": "imaynata", "imaynatataq": "imaynata",
     "qulqita": "qullqita", "jullquita": "qullqita", "kullkita": "qullqita",
+    "nisayqui": "nisayki", "nisayki": "nisayki", "nizayki": "nisayki",
     "maypin": "maypi", "maypitan": "maypitaq", "haykatan": "haykataq",
     # El oido castellano escribe "yo quiero" como "noga mumani": se ajusta a la
     # grafia que el motor reconoce.

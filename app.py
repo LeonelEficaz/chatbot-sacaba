@@ -103,7 +103,13 @@ def chat():
 
     inicio = time.monotonic()
     language = data.get('language', DEFAULT_LANGUAGE)
+    # El idioma elegido en la interfaz es un modo persistente. La deteccion
+    # automatica solo se usa cuando el cliente no envio un modo valido; nunca
+    # debe cambiar una conversacion QU a ES porque una palabra quechua llego
+    # escrita con fonetica castellana, ni al reves.
     pedido = language if isinstance(language, str) and language in LANGUAGES else None
+    if pedido is None:
+        language = DEFAULT_LANGUAGE
 
     message = interpret_quechua(message.strip()) if message.strip() else message
     comando_idioma = detect_lang_command(message)
@@ -124,17 +130,13 @@ def chat():
         })
 
     detected = detect_language(message)
-    # El quechua manda: nadie cambia el boton del idioma cuando habla, asi que
-    # una frase en quechua merece respuesta en quechua aunque la interfaz siga
-    # en espanol. En espanol se respeta el idioma que marco el ciudadano solo
-    # cuando escribio una palabra suelta; una frase castellana completa se
-    # responde en espanol para no forzar la traduccion.
-    if detected == "qu":
-        language = "qu"
-    elif pedido == "qu" and not _parece_frase_espanola(message):
-        language = "qu"
+    # `detected` informa lo que parece haber escrito el ciudadano, pero no
+    # gobierna el idioma de salida. El modo pedido (ES o QU) es la fuente de
+    # verdad hasta que llegue otro comando explicito de idioma.
+    if pedido is not None:
+        language = pedido
     else:
-        language = "es"
+        language = detected if detected in LANGUAGES else DEFAULT_LANGUAGE
 
     history = data.get('history')
     if not isinstance(history, list):

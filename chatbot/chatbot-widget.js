@@ -1203,7 +1203,7 @@ function sendToAI(text) {
     fetch('/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text, language: S.lang === 'qu' ? 'qu' : 'auto', useAI: true })
+        body: JSON.stringify({ message: text, language: S.lang, useAI: true })
     })
     .then(function(r) { return r.json(); })
     .then(function(data) {
@@ -1437,7 +1437,7 @@ function renderConversation(lang) {
             fetch('/chat', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ message: entry.query, language: lang === 'qu' ? 'qu' : 'auto', useAI: false })
+                body: JSON.stringify({ message: entry.query, language: lang, useAI: false })
             }).then(function(r) { return r.json(); })
               .then(function(data) {
                   addMsg(data.response || getResp(entry.query), 'bot');
