@@ -765,8 +765,40 @@ function playSound(type) {
 }
 
 /* ===== NLP ===== */
+function interpretarQuechua(texto) {
+    // Normalización mínima para el widget cuando el servidor tarda o no está
+    // disponible. El motor Python aplica el diccionario completo después.
+    var t = String(texto || '').replace(/\s+/g, ' ').trim();
+    var frases = {
+        'tramite cuna': 'tramitekuna', 'tramite kuna': 'tramitekuna',
+        'tramites cuna': 'tramitekuna', 'tramite kunata': 'tramitekuna',
+        'multa cuna': 'multakuna', 'multa kuna': 'multakuna',
+        'licencia cuna': 'licenciakuna', 'licencia kuna': 'licenciakuna',
+        'requisito cuna': 'requisitokuna', 'documento cuna': 'documentokuna'
+    };
+    Object.keys(frases).sort(function(a, b) { return b.length - a.length; }).forEach(function(mal) {
+        t = t.replace(new RegExp('(^|\\s)' + mal + '(?=\\s|$)', 'ig'), '$1' + frases[mal]);
+    });
+    var partes = t.split(' ');
+    var salida = [];
+    var bases = /^(wasi|yaku|warmi|qhari|runa|simi|qullqi|qillqa|yachay|rimay|ruway|pagay|hamuy|apay|maskay|uyariy|waqaychay|kawsay|llamkay|tramite|multa|licencia|carnet|requisito|documento|oficina)$/i;
+    partes.forEach(function(palabra) {
+        var sufijo = /^(cuna|kuna|kunata|yta|ta|manta|pi|paq|wan|chik|qa|man)$/i.test(palabra);
+        var previa = salida.length ? salida[salida.length - 1].replace(/[.,;:!?]+$/, '') : '';
+        if (sufijo && previa && bases.test(previa)) {
+            salida[salida.length - 1] += palabra.toLowerCase() === 'cuna' || palabra.toLowerCase() === 'kuna' || palabra.toLowerCase() === 'kunata' ? 'kuna' : palabra;
+        } else {
+            salida.push(palabra);
+        }
+    });
+    return salida.join(' ');
+}
+
 function detectTramite(text) {
-    var t = text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    // El reconocedor suele separar el sufijo quechua: "tramite cuna",
+    // "tramite kuna" o incluso escribir "tramitekuna". Normalizar antes de
+    // buscar evita que el idioma de entrada cambie el trámite detectado.
+    var t = interpretarQuechua(String(text || '')).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     var patterns = [
         { keys: ['carnet','cedula','identidad','segepi','segip','biometrico','huellas'], key: 'carnet' },
         { keys: ['antecedentes','conducta','certificado de conducta','record policial','papelito'], key: 'carnet_conducta' },
@@ -794,7 +826,8 @@ function detectTramite(text) {
         { keys: ['radicatoria','cambio de radicatoria'], key: 'vehiculo_radicatoria' },
         { keys: ['reemplaque','reemplacar','placas nuevas','cambio de placas'], key: 'vehiculo_reemplaque' },
         { keys: ['baja tributaria','dar de baja','baja del vehiculo','baja de vehiculo','siniestro vehicular'], key: 'vehiculo_baja' },
-        { keys: ['vehiculo','vehiculos','registro de vehiculo','carro','auto','camioneta','placa'], key: 'vehiculos' }
+        { keys: ['vehiculo','vehiculos','registro de vehiculo','carro','auto','camioneta','placa'], key: 'vehiculos' },
+        { keys: ['tramitekuna','tramitekunata','tramite kuna','tramite cuna','tramites cuna'], key: null }
     ];
     for (var i = 0; i < patterns.length; i++) {
         for (var j = 0; j < patterns[i].keys.length; j++) {
@@ -1020,6 +1053,10 @@ function startLiveSTT(SR) {
     rec.interimResults = true;
     rec.maxAlternatives = 1;
     rec.onresult = function(event) {
+        // Si la síntesis aún está sonando, cualquier resultado es eco de Sami.
+        // Ignorarlo evita que su propia respuesta se envíe como una nueva
+        // consulta y que el diálogo entre en un bucle.
+        if (window.speechSynthesis && window.speechSynthesis.speaking) return;
         S.sttHeard = true;
         var finalText = '';
         var interim = '';

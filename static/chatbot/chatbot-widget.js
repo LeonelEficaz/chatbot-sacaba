@@ -712,14 +712,14 @@ var MULTAS = {
 
 var UI = {
     es: {
-        title: "Asistente Municipal",
+        title: "Sami - Asistente de Sacaba",
         sub: "En linea",
         ph: "Escribe o habla tu consulta...",
         presentando: "Escuchando la presentaci\u00f3n...",
         powered: "Sami - Municipio de Sacaba",
-        greeting: "\u00a1Hola! \ud83d\ude0a Soy **Sami**, tu asistente municipal de Sacaba. Te ayudo con tr\u00e1mites, licencias, catastro, veh\u00edculos y multas. Cu\u00e9ntame, te escucho.",
-        smalltalk: "\u00a1Muy bien, gracias por preguntar! \ud83d\ude0a \u00bfEn qu\u00e9 tr\u00e1mite te acompa\u00f1o hoy?",
-        identity: "Soy **Sami**, la asistente del Municipio de Sacaba. Te oriento en tr\u00e1mites, licencias, catastro, veh\u00edculos y multas, y te muestro la ficha completa mientras conversamos.",
+        greeting: "\u00a1Hola! \ud83d\ude0a Soy **Sami**, la asistente virtual oficial del Gobierno Aut\u00f3nomo Municipal de Sacaba. Te ayudo con **tr\u00e1mites, licencias, catastro, veh\u00edculos y multas** en espa\u00f1ol y quechua. \u00bfQu\u00e9 tr\u00e1mite necesitas?",
+        smalltalk: "\u00a1Muy bien, gracias por preguntar! \ud83d\ude0a Estoy lista para guiarte en tus tr\u00e1mites de Sacaba: carnet, residencia, licencias, catastro, veh\u00edculos y multas. \u00bfEn qu\u00e9 tr\u00e1mite te acompa\u00f1o hoy?",
+        identity: "Soy **Sami**, la asistente virtual oficial y biling\u00fce del Municipio de Sacaba. Mi funci\u00f3n es orientarte con tr\u00e1mites, requisitos, costos, oficinas y horarios, y ayudarte con multas. Te respondo en espa\u00f1ol o quechua seg\u00fan c\u00f3mo me preguntes.",
         farewell: "\u00a1Gracias a ti! \ud83d\ude0a Que te vaya muy bien en tu tr\u00e1mite.",
         greeting_opts: ["\u2728 Ver consultas disponibles"],
         consultas_btn: "\u2728 Ver consultas disponibles",
@@ -752,14 +752,14 @@ var UI = {
         tramite_opts: []
     },
     qu: {
-        title: "Munisipyu Yanapay",
+        title: "Sami - Sakaba Munisipyu Yanapay",
         sub: "Kachkani",
         ph: "Tapukuyniykita qillqay utaq rimay...",
         presentando: "Napaykuta uyarishayku...",
         powered: "Sami - Sakaba Munisipyu",
-        greeting: "Imaynallan! \ud83d\udc4b Noqaqa **Sami**, Sakaba Munisipyuq yanapayniyki. Tramitekuna, licenciakuna, catastro, carrokuna nitaq multakunapi yanapayta atiymi. Imata munanki? Uyarishayki.",
-        smalltalk: "Allinmi, tapukusqaykimanta yusulpayki! \ud83d\ude0a \u00bfIma tramitepi yanapaykayman?",
-        identity: "Noqaqa **Sami** kani, Sakaba Munisipyuq yanapaq. Tramitekuna, licenciakuna, catastro, carrokuna nitaq multakunapi yanapayta atiymi.",
+        greeting: "Imaynallan! \ud83d\udc4b Noqaqa **Sami** kani, Sakaba Munisipyuq yanapaynin oficial. Tramitekuna, licenciakuna, catastro, carrokuna nitaq multakunapi **espa\u00f1olpi utaq quechuapi** yanapayta atiymi. \u00bfIma tramiteta munanki?",
+        smalltalk: "Allinmi, tapukusqaykimanta yusulpayki! \ud83d\ude0a Sakaba tramiteykunapi yanapayta atiymi: carnet, residencia, licencia, catastro, carrokuna nitaq multakuna. \u00bfImata munanki?",
+        identity: "Noqaqa **Sami** kani, Sakaba Munisipyuq yanapaynin oficial, iskay simipi. Tramitekuna, requisitokuna, qullqikuna, oficinas nitaq horariokunapi yanapayta atiymi; multakunapipas. Espa\u00f1olpi utaq quechuapi kutichiyta atiymi, imaynatas tapuwanki chaymanhina.",
         farewell: "\u00a1Yusulpayki! \ud83d\ude0a Allin p'unchay kachun.",
         greeting_opts: ["\u2728 Tapukuykunata qhaway"],
         consultas_btn: "\u2728 Tapukuykunata qhaway",
@@ -820,7 +820,7 @@ function playSound(type) {
 
 /* ===== NLP ===== */
 function detectTramite(text) {
-    var t = text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    var t = interpretarQuechua(String(text || '')).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     var patterns = [
         { keys: ['carnet','cedula','identidad','segepi','segip','biometrico','huellas'], key: 'carnet' },
         { keys: ['antecedentes','conducta','certificado de conducta','record policial','papelito'], key: 'carnet_conducta' },
@@ -1082,7 +1082,13 @@ var QU_HINTS = ['imaynalla', 'imaynallan', 'allillan', 'allinlla', 'yusulpayki',
     'punchaw', 'p\'unchaw', 'simana', 'qillqay', 'kasqan', 'nitaq', 'utaq', 'paykuna',
     'yupay', 'waqaychay', 'apamuy', 'qhapaq', 'tramitata', 'multata',
     'kanki', 'sutiyki', 'yanapawayki', 'yachani', 'yachanki', 'rirqani',
-    'hamusqayki', 'allinllan', 'tupananchis', 'imaynanam', 'imanallan'];
+    'hamusqayki', 'allinllan', 'tupananchis', 'imaynanam', 'imanallan',
+    // Vocabulario municipal: "tramite cuna", "multa cuna", "licencia cuna".
+    'tramitekuna', 'tramitekunata', 'tramitepi', 'tramitepaq', 'tramitemanta',
+    'multakuna', 'multakunata', 'licenciakuna', 'licenciakunata', 'licenciata',
+    'licenciayta', 'carnetkuna', 'carnetta', 'certificadota', 'constanciata',
+    'permisota', 'qullqita', 'kullkita', 'oficinapi', 'oficinaman', 'oficinapaq',
+    'documentokuna', 'requisitokuna', 'pagana', 'pagasqa'];
 
 var QU_SUFIJOS = /(yta|manta|kuna|nchik|yman|puni|qta|yki|niy|chik|qti)$/;
 var QU_SIN_SUFIJO = { manta: 1, amamanta: 1 };
@@ -1097,7 +1103,14 @@ var QU_HABLADO = ['parlankichu', 'parlankiman', 'parlanki', 'parlashun', 'parlas
     'yanapaykuy', 'yanapawanki', 'kanchu', 'tiyanchu', 'imayna', 'hayka',
     'maypitaq', 'imataq', 'kunanqa', 'runasimi', 'kawsay', 'waqaychay',
     'qullqi', 'tramitekuna', 'multakuna', 'parlaway', 'parlami', 'parluyki',
-    'rimanayki', 'rimanqi', 'munani'];
+    'rimanayki', 'rimanqi', 'munani',
+    // Dictado municipal con sufijos pegados o separados.
+    'tramitekunata', 'tramitepi', 'tramitepaq', 'tramitemanta', 'tramiteta',
+    'multakunata', 'multayta', 'licenciakuna', 'licenciakunata', 'licenciata',
+    'licenciayta', 'carnetkuna', 'carnetyta', 'carnetta', 'certificadota',
+    'constanciata', 'permisota', 'pagayta', 'qullqita', 'kullkita',
+    'maypi', 'haykataq', 'imaynata', 'ruwayta', 'horqoyta', 'hurqoyta',
+    'oficinapi', 'oficinaman', 'oficinapaq', 'documentokuna', 'requisitokuna'];
 
 /* Igual que canon_qu del servidor: una sola pasada, asi 'ch' no se rompe
    al convertir la 'c'. Es lo que permite comparar "parlanguichu" con
@@ -1193,22 +1206,38 @@ var QU_STOP = {
     me: 1, te: 1, nos: 1
 };
 var QU_PRESTAMOS = {
-    multa: 1, multas: 1, tramite: 1, tramites: 1, carnet: 1, licencia: 1,
-    licencias: 1, requisito: 1, requisitos: 1, documento: 1, documentos: 1,
-    pago: 1, pagos: 1, banco: 1, oficina: 1, constancia: 1, permiso: 1,
-    certificado: 1, vehiculo: 1, auto: 1, carro: 1, casa: 1, terreno: 1,
-    predio: 1, impuesto: 1, servicio: 1, horario: 1, caja: 1, municipal: 1,
-    sacaba: 1, segip: 1, geres: 1
+    multa: 1, multas: 1, tramite: 1, tramites: 1, carnet: 1, carnets: 1,
+    licencia: 1, licencias: 1, requisito: 1, requisitos: 1, documento: 1,
+    documentos: 1, pago: 1, pagos: 1, banco: 1, bancos: 1, oficina: 1,
+    oficinas: 1, constancia: 1, constancias: 1, permiso: 1, permisos: 1,
+    certificado: 1, certificados: 1, vehiculo: 1, vehiculos: 1, auto: 1,
+    autos: 1, carro: 1, carros: 1, casa: 1, casas: 1, terreno: 1, terrenos: 1,
+    predio: 1, predios: 1, impuesto: 1, impuestos: 1, servicio: 1,
+    servicios: 1, horario: 1, horarios: 1, caja: 1, cajas: 1, municipal: 1,
+    sacaba: 1, segip: 1, geres: 1, placa: 1, placas: 1, partida: 1,
+    partidas: 1, folio: 1, plano: 1, planos: 1, empadronamiento: 1,
+    catastro: 1, urbanismo: 1
 };
 var QU_SUFIJOS_SUELTOS = {
-    cuna: 'kuna', kuna: 'kuna', yta: 'yta', ta: 'ta', manta: 'manta',
-    pi: 'pi', paq: 'paq', wan: 'wan', chik: 'chik', qa: 'qa'
+    cuna: 'kuna', kuna: 'kuna', cunas: 'kuna', kunata: 'kuna',
+    yta: 'yta', ta: 'ta', manta: 'manta', pi: 'pi', paq: 'paq',
+    wan: 'wan', chik: 'chik', qa: 'qa', man: 'man'
 };
 var QU_FRASES = {
     'multa cuna': 'multakuna', 'multas cuna': 'multakuna',
     'multa kuna': 'multakuna', 'multa cunas': 'multakuna',
+    'multas kunata': 'multakuna', 'multa kunata': 'multakuna',
+    'licencia cuna': 'licenciakuna', 'licencias cuna': 'licenciakuna',
+    'licencia kuna': 'licenciakuna', 'licencia kunata': 'licenciakuna',
+    'carnet cuna': 'carnetkuna', 'carnets cuna': 'carnetkuna',
+    'requisito cuna': 'requisitokuna', 'requisitos cuna': 'requisitokuna',
+    'documento cuna': 'documentokuna', 'documentos cuna': 'documentokuna',
+    'oficina cuna': 'oficinakuna', 'oficinas cuna': 'oficinakuna',
+    'oficina pi': 'oficinapi', 'oficina man': 'oficinaman',
+    'oficina paq': 'oficinapaq', 'oficina manta': 'oficinamanta',
     'trami te': 'tramite', 'trami te kuna': 'tramitekuna',
     'tramite cuna': 'tramitekuna', 'tramite kuna': 'tramitekuna',
+    'tramites cuna': 'tramitekuna', 'tramite kunata': 'tramitekuna',
     'carnet yta': 'carnetyta', 'carnet ta': 'carnetta',
     'licencia ta': 'licenciata', 'licencia yta': 'licenciayta',
     'paga yta': 'pagayta', 'paga na': 'pagana',
@@ -1222,7 +1251,7 @@ var QU_FRASES = {
     'allin lla': 'allinlla', 'allin llanchu': 'allillanchu',
     'allin llan chu': 'allillanchu', 'imay nallan': 'imaynallan',
     'ima y nallan': 'imaynallan', 'ima ynan': 'imaynallan',
-    'tupanan chiskama': 'tupananchiskama', 'tupanan chikama': 'tupananchikama',
+    'tupanan chiskama': 'tupananchiskama', 'tupanan chikama': 'tupananchiskama',
     'yanapa way': 'yanapaway', 'yanapa ykuy': 'yanapaykuy',
     'yanapa wanki': 'yanapawanki', 'ni way': 'niway', 'ni wa y': 'niway',
     'uyari y': 'uyariy', 'waqay cha y': 'waqaychay',
@@ -1231,6 +1260,14 @@ var QU_FRASES = {
     'ima ta': 'imata', 'ima taq': 'imataq', 'ima nataq': 'imanataq'
 };
 var QU_FRASES_ORDEN = Object.keys(QU_FRASES).sort(function (a, b) { return b.length - a.length; });
+
+function esBaseQuechua(palabra) {
+    var p = sinAcentos(palabra).replace(/[.,;:!?]+$/, '');
+    if (QU_PRESTAMOS[p] || QU_HINTS.indexOf(p) !== -1 || QU_HABLADO.indexOf(p) !== -1) return true;
+    // Las formas del diccionario que terminan en una raíz reconocible también
+    // deben aceptar el sufijo separado por el dictado.
+    return /(?:yaku|wasi|warmi|qhari|runa|simi|qullqi|qillqa|yachay|rimay|ruway|pagay|hamuy|apay|maskay|uyariy|waqaychay|kawsay|llamkay)$/.test(p);
+}
 
 function interpretarQuechua(texto) {
     var t = String(texto == null ? '' : texto).replace(/\s+/g, ' ').trim();
@@ -1251,7 +1288,7 @@ function interpretarQuechua(texto) {
         var suf = QU_SUFIJOS_SUELTOS[sinAcentos(p)];
         if (suf && salida.length) {
             var prev = sinAcentos(salida[salida.length - 1]).replace(/[.,;:!?]+$/, '');
-            if (!QU_STOP[prev] && prev.length >= 3 && QU_PRESTAMOS[prev]) {
+            if (!QU_STOP[prev] && prev.length >= 3 && esBaseQuechua(prev)) {
                 salida[salida.length - 1] = salida[salida.length - 1] + (suf === 'kuna' ? 'kuna' : p);
                 continue;
             }
@@ -1503,6 +1540,8 @@ function startLiveSTT(SR) {
     }
 
     rec.onresult = function (event) {
+        // Eco de la propia voz de Sami: no debe convertirse en mensaje.
+        if (samiHablando()) return;
         S.sttHeard = true;
         var finalText = '';
         var interim = '';
@@ -2055,6 +2094,8 @@ function empezarManosLibres() {
     rec.maxAlternatives = 1;
 
     rec.onresult = function (event) {
+        // Ni el eco de Sami ni un comando dicho por ella misma cuentan.
+        if (samiHablando()) return;
         var dicho = '';
         for (var i = event.resultIndex; i < event.results.length; i++) {
             var r = event.results[i];
@@ -2195,8 +2236,10 @@ function reanudarEscuchaAuto() {
 /* La cola de voz se vacio: si el turno vino del microfono, se vuelve a escuchar. */
 function alQuedarEnSilencio() {
     if (S.conversacion) { setTimeout(turnoDeVoz, 350); return; }
-    if (!S.autoListen || !S.autoTurno) return;
-    setTimeout(reanudarEscuchaAuto, 600);
+    if (!S.autoListen || !S.autoTurno || S.busy) return;
+    // Un respiro extra: el navegador tarda en soltar el audio de los parlantes
+    // y abrir el micro antes solo servia para que Sami se escuchara a si misma.
+    setTimeout(reanudarEscuchaAuto, 1000);
 }
 
 function presentarSami() {
@@ -2221,15 +2264,17 @@ window.SacabaStartPresentation = function () {
     presentarSami();
 };
 
-window.SacabaSkipPresentation = function () {
+window.SacabaSkipPresentation = function (conMicro) {
     if (!S.embedded || S.presentado) return;
     S.presentado = true;
     S.presentando = false;
     S.silentFijo = false;
-    S.autoListen = true;
+    // Cerrar la bienvenida no enciende el microfono: solo escucha cuando el
+    // ciudadano pulsa "Empezar a conversar" o el boton del microfono.
+    S.autoListen = conMicro === true;
     S.autoIntentos = 0;
     bloquearChat(false);
-    iniciarEscuchaAuto();
+    if (S.autoListen) iniciarEscuchaAuto();
 };
 
 window.SacabaPrepararMicro = function () {
@@ -2451,6 +2496,24 @@ function stopSpeaking() {
     for (var i = 0; i < cola.length; i++) { try { cola[i].done(); } catch (e) {} }
     if (actual) { try { actual.done(); } catch (e) {} }
     alQuedarEnSilencio();
+}
+
+/* Sami nunca debe escucharse a si misma: mientras su voz suena, el microfono
+   se apaga y todo lo que llegue (eco de los parlantes) se descarta. */
+function samiHablando() {
+    return !!(S.speaking || S.vozOcupada || S.audio ||
+        (window.speechSynthesis && window.speechSynthesis.speaking));
+}
+
+function acallarMicroPropio() {
+    clearTimeout(S.sttTimer);
+    if (S.recognition) {
+        try { S.recognition.abort(); } catch (e) {}
+        S.recognition = null;
+    }
+    S.sttFinal = '';
+    S.sttHeard = false;
+    if (S.recording) updateMicUI(false);
 }
 
 /* Divide el texto en frases cortas: cada trozo suena antes y evita
@@ -2728,6 +2791,9 @@ function reproducirCola() {
 
 function hablarItem(item, gen, fin) {
     var seq = S.speakSeq;
+    // Antes de sonar se apaga el microfono: si seguia abierto transcribiria la
+    // propia voz de Sami y la enviaria como si fuera del ciudadano.
+    acallarMicroPropio();
     S.speaking = true;
     if (window.sacabaMascotTalking) window.sacabaMascotTalking(true);
 

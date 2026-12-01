@@ -656,15 +656,16 @@
         var closeBtn = document.getElementById('welcomeClose');
         function terminar() {
             if (!overlay.classList.contains('is-hidden')) close();
-            // Este clic tambien vale para pedir el micro: Sami escucha sin que
-            // el ciudadano tenga que buscar el boton del micromono.
-            if (typeof window.SacabaPrepararMicro === 'function') window.SacabaPrepararMicro();
-            if (typeof window.SacabaSkipPresentation === 'function') window.SacabaSkipPresentation();
+            // Cerrar la bienvenida NO enciende el microfono: el ciudadano
+            // decide cuando hablar con el boton del microfono.
+            if (typeof window.SacabaSkipPresentation === 'function') {
+                window.SacabaSkipPresentation(false);
+            }
         }
         function comenzar() {
             close();
-            // El permiso del microfono necesita el gesto del clic; despues de la
-            // presentacion Sami empieza a escuchar sola.
+            // El permiso del microfono necesita el gesto del clic; recien
+            // despues de la presentacion Sami empieza a escuchar.
             if (typeof window.SacabaPrepararMicro === 'function') window.SacabaPrepararMicro();
             if (typeof window.SacabaStartPresentation === 'function') {
                 window.SacabaStartPresentation();
@@ -673,35 +674,9 @@
             }
         }
 
-        /* Al entrar se intenta encender el microfono sin esperar un clic. Si el
-           navegador ya tiene el permiso concedido escucha de inmediato; si aun
-           no lo tiene, se abre el aviso del navegador. Cuando el navegador exige
-           un gesto o el ciudadano bloquea el microfono, la bienvenida se queda
-           visible y el boton "Empezar a conversar" hace lo mismo. */
-        var arrancado = false;
-        function arrancarConMicro() {
-            if (arrancado || overlay.classList.contains('is-hidden')) return;
-            if (typeof window.SacabaPrepararMicro !== 'function') return;
-            arrancado = true;
-            window.SacabaPrepararMicro().then(function (ok) {
-                if (!ok) { arrancado = false; return; }
-                close();
-                if (typeof window.SacabaSkipPresentation === 'function') {
-                    window.SacabaSkipPresentation();
-                }
-            });
-        }
-        function intentarAuto() {
-            if (!overlay || overlay.classList.contains('is-hidden')) return;
-            if (navigator.permissions && navigator.permissions.query) {
-                navigator.permissions.query({ name: 'microphone' }).then(function (permiso) {
-                    if (permiso.state !== 'denied') arrancarConMicro();
-                }).catch(function () { arrancarConMicro(); });
-            } else {
-                arrancarConMicro();
-            }
-        }
-        setTimeout(intentarAuto, 500);
+        // Nada de encender el microfono al cargar la pagina: antes, si el
+        // navegador ya tenia permiso, Sami escuchaba sola y transcribia el
+        // ruido de la casa (o su propia voz). Ahora solo escucha tras un clic.
         if (start) start.addEventListener('click', comenzar);
         if (listen) listen.addEventListener('click', function (e) { e.stopPropagation(); comenzar(); });
         if (closeBtn) closeBtn.addEventListener('click', terminar);

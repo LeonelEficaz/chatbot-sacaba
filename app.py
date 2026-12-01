@@ -2,6 +2,7 @@
 import base64
 import os
 from pathlib import Path
+import re
 import threading
 import time
 import webbrowser
@@ -53,6 +54,18 @@ app.jinja_env.globals['csrf_token'] = csrf_token
 DEFAULT_LANGUAGE = 'es'  # Idioma por defecto: español
 HOST = os.environ.get('HOST') or '127.0.0.1'
 PORT = int(os.environ.get('PORT') or 5000)
+
+# Una frase castellana completa se responde en espanol aunque el boton de la
+# pagina siga en quechua; una palabra suelta ("carnet", "multa") respeta el
+# idioma elegido. Asi Sami responde segun lo que realmente se le pregunta.
+_ES_FRASE = re.compile(
+    r"\b(?:que|como|donde|cuando|cuanto|quien|cual|quiero|necesito|puedo|"
+    r"debo|tengo|para|por|con|sin|mi|mis|tu|tus|el|la|los|las|un|una|"
+    r"es|son|esta|este|hay)\b")
+
+
+def _parece_frase_espanola(texto):
+    return bool(_ES_FRASE.search(interpret_quechua(str(texto or '')).lower()))
 
 
 def _open_browser() -> None:
@@ -113,8 +126,15 @@ def chat():
     detected = detect_language(message)
     # El quechua manda: nadie cambia el boton del idioma cuando habla, asi que
     # una frase en quechua merece respuesta en quechua aunque la interfaz siga
-    # en espanol. En español se respeta el idioma que marco el ciudadano.
-    language = "qu" if detected == "qu" else (pedido or detected)
+    # en espanol. En espanol se respeta el idioma que marco el ciudadano solo
+    # cuando escribio una palabra suelta; una frase castellana completa se
+    # responde en espanol para no forzar la traduccion.
+    if detected == "qu":
+        language = "qu"
+    elif pedido == "qu" and not _parece_frase_espanola(message):
+        language = "qu"
+    else:
+        language = "es"
 
     history = data.get('history')
     if not isinstance(history, list):
