@@ -840,15 +840,18 @@ function detectTramite(text) {
 
 function detectIntent(text) {
     var t = text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    if (/podemos ser amigos|quieres ser mi amigo|quieres ser mi amiga|eres mi amigo|eres mi amiga|me caes bien|te quiero|amigos|amiga|amigo/.test(t)) return 'friendship';
     if (/^(hola|buenos|buenas|saludos|hey|imaynallan|napa|alli|kamisaki|que tal)/.test(t)) return 'greeting';
     if (/^(gracias|adios|chau|hasta|yusulpakuy|tupananchiskama|hamusaq)/.test(t)) return 'farewell';
     if (/como estas|cómo estás|como te sientes|como te encuentras|como te va|como estas tu|como van las cosas|allillanchu|allinllachu/.test(t)) return 'smalltalk';
     if (/quien eres|quién eres|quien sos|que eres|como te llamas|para que sirves|para que eres|que puedes hacer|iman kanki/.test(t)) return 'identity';
     if (/donde|dónde|ubicación|ubicacion|luhuynin|direction|dirección|mapa|maypitaq|maypi/.test(t)) return 'donde';
-    if (/cuanto|cuánto|cuesta|costo|precio|chaki|cuantos|pagan|hayka|hayk'ataq|qullqi/.test(t)) return 'cuanto';
+    // "cuanto tarda" pide el plazo; se evalua antes de "cuanto" para que no
+    // vuelva a mostrar el costo y la ficha completa.
+    if (/cuando|cuanto tarda|tarda|tiempo|plazo|dias|rapido|inmediato|duracion|hayka pacha/.test(t)) return 'cuando';
+    if (/cuanto|cuesta|costo|precio|chaki|cuantos|pagan|hayka|hayk'ataq|qullqi/.test(t)) return 'cuanto';
     if (/que necesito|qué necesito|requisitos|documentos|papeles|que llevo|que debo|imakunata|requisitokuna/.test(t)) return 'que_necesito';
     if (/como|cómo|pasos|procedimiento|hacer|tramito|gestiono|obtengo|sacar|proceso|imaynata/.test(t)) return 'como';
-    if (/cuando|cuánto tarda|tiempo|plazo|dias|días|rapido|inmediato|duracion|hayka pacha/.test(t)) return 'cuando';
     if (/horario|horarios|atención|atencion|abierto|abren|hora|horariokuna/.test(t)) return 'horarios';
     if (/contacto|telefono|teléfono|correo|email|direccion|yupay/.test(t)) return 'contacto';
     if (/multa|multas|infraccion|panku|sancion|multakuna/.test(t)) return 'multas';
@@ -932,6 +935,9 @@ function getResp(msg) {
     if (intent === 'greeting') return UI[lang].greeting + "\n\n" + UI[lang].greeting2;
     if (intent === 'farewell') return UI[lang].farewell;
     if (intent === 'smalltalk') return UI[lang].smalltalk || UI.es.smalltalk;
+    if (intent === 'friendship') return lang === 'qu'
+        ? '¡Arí! Sumaq sonqowan kuska rimarisun. Noqaqa Sami kani, Sacabaq yanapaynin; rimanakuytaq atinchik, chaymanta tramitekuna qhawarisun. ¿Imamantataq rimarisun utaq ima tramiteta munanki?'
+        : '¡Claro! Puedo acompañarte con amabilidad cada vez que conversemos. Soy Sami, tu asistente virtual de Sacaba; también podemos conversar un momento. ¿Quieres hablar de algo o necesitas ayuda con un trámite?';
     if (intent === 'identity') return UI[lang].identity || UI.es.identity;
 
     if (tramite) {
@@ -1300,7 +1306,7 @@ function speakText(text, lang) {
         .trim();
 
     if (!clean) return;
-    if (clean.length > 600) clean = clean.substring(0, 600).replace(/[^.!?;:]*$/, '') + '...';
+    if (clean.length > 1800) clean = clean.substring(0, 1800).replace(/[^.!?;:]*$/, '') + '...';
 
     var utterance = new SpeechSynthesisUtterance(clean);
     // Voz conversacional natural: velocidad un poco mas lenta y tono calido,

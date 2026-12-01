@@ -1232,16 +1232,20 @@ TRAMITE_PATTERNS = [
 ]
 
 INTENT_PATTERNS = [
+    ("friendship", r"\b(podemos ser amigos|quieres ser mi amigo|quieres ser mi amiga|eres mi amigo|eres mi amiga|me caes bien|te quiero|amigos|amiga|amigo)\b"),
     ("greeting", r"^(hola|buenos|buenas|saludos|hey|imaynallan|napa|alli|kamisaki|que tal)\b"),
     ("farewell", r"^(gracias|adios|chau|hasta|yusulpakuy|tupananchiskama|hamusaq)\b"),
     ("smalltalk", r"\b(como estas|como te sientes|como te encuentras|como te va|como estas tu|como van las cosas|allillanchu|allinllachu)\b"),
     ("identity", r"\b(quien eres|quien sos|que eres|como te llamas|para que sirves|para que eres|que puedes hacer|"
                  r"kanki ima|iman kanki|ima sutiyki|iman sutiyki|ima sutiyoq|maymanta kanki|imata ruwayta atinki)\b"),
     ("donde", r"\b(donde|ubicacion|direccion|mapa|luhuynin|maypitaq|maypi)\b"),
+    # "cuanto tarda" pregunta por el plazo, no por el costo. Debe evaluarse
+    # antes de la regla general "cuanto", porque esta ultima tambien coincide
+    # con la primera palabra de la frase.
+    ("cuando", r"\b(cuando|cuanto tarda|tarda|tiempo|plazo|dias|rapido|inmediato|duracion|hayka p un|hayka pacha|imap un)\b"),
     ("cuanto", r"\b(cuanto|cuesta|costo|precio|chaki|pagan|hayka|hayk'ataq|haykataq|qullqi)\b"),
     ("que_necesito", r"\b(que necesito|requisitos|documentos|papeles|que llevo|que debo|imakunata|requisitokuna|imakunatataq)\b"),
     ("como", r"\b(como|pasos|procedimiento|hacer|tramito|gestiono|obtengo|sacar|proceso|imaynata|imanaspa)\b"),
-    ("cuando", r"\b(cuando|tarda|tiempo|plazo|dias|rapido|inmediato|duracion|hayka p un|hayka pacha|imap un)\b"),
     ("horarios", r"\b(horario|atencion|abierto|abren|hora|horariokuna|ura)\b"),
     ("contacto", r"\b(contacto|telefono|correo|email|yupay|telefonokuna)\b"),
     ("multas", r"\b(multa|multas|infraccion|panku|sancion|multakuna)\b"),
@@ -2787,6 +2791,23 @@ def get_ai_resp(msg, lang="es", history=None, allow_ai=True):
     if detect_language(interpreted) == "qu":
         msg = interpreted
 
+    # Una pregunta de seguimiento suele ser corta ("cuanto tarda", "donde",
+    # "que necesito") y no repite el nombre del tramite. Resuelvela con la
+    # ficha local antes de consultar una IA externa: asi el contexto manda y
+    # la respuesta contiene solo el dato solicitado, no otra ficha completa.
+    if not _ficha_para(msg) and isinstance(history, list):
+        for turno in reversed(history):
+            if not isinstance(turno, dict) or turno.get("role") != "user":
+                continue
+            previo = turno.get("content")
+            if not isinstance(previo, str) or not _ficha_para(previo):
+                continue
+            contextual = get_resp(previo + " " + msg, lang)
+            if contextual and contextual != UI[lang]["default"]:
+                _ultima_capa = "ficha"
+                return contextual
+            break
+
     # Un tramite concreto ya tiene ficha oficial: responder al instante evita
     # 4-6 s de espera de la IA (y el riesgo de inventar costos u horarios).
     if _ficha_para(msg):
@@ -3022,6 +3043,10 @@ def get_resp(msg, lang="es"):
         return UI[lang]["farewell"]
     if intent == "smalltalk":
         return UI[lang].get("smalltalk", UI["es"]["smalltalk"])
+    if intent == "friendship":
+        if lang == "qu":
+            return "¡Arí! Sumaq sonqowan kuska rimarisun. Noqaqa Sami kani, Sacabaq yanapaynin; rimanakuytaq atinchik, chaymanta tramitekuna qhawarisun. ¿Imamantataq rimarisun utaq ima tramiteta munanki?"
+        return "¡Claro! Puedo acompañarte con amabilidad cada vez que conversemos. Soy Sami, tu asistente virtual de Sacaba; también podemos conversar un momento. ¿Quieres hablar de algo o necesitas ayuda con un trámite?"
     if intent == "identity":
         return UI[lang].get("identity", UI["es"]["identity"])
 

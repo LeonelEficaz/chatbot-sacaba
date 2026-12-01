@@ -22,6 +22,7 @@ from chatbot.engine import (
     detect_lang_command,
     detect_language,
     detect_tramite,
+    get_ai_resp,
     get_resp,
     interpret_quechua,
     normalize,
@@ -85,8 +86,8 @@ class TestDetectIntent(unittest.TestCase):
         self.assertEqual(detect_intent("como saco el carnet"), "como")
 
     def test_pu16_tiempo(self):
-        # 'cuanto tarda' activa la intencion cuanto (se evalua antes);
-        # se usa una frase que solo coincide con la rama cuando.
+        self.assertEqual(detect_intent("cuanto tarda"), "cuando")
+        # La pregunta por plazo debe resolverse antes que la regla de costo.
         self.assertEqual(detect_intent("cuándo está listo"), "cuando")
 
     def test_pu17_horarios(self):
@@ -100,6 +101,16 @@ class TestDetectIntent(unittest.TestCase):
 
     def test_pu20_menu(self):
         self.assertEqual(detect_intent("lista de tramites"), "menu_tramites")
+
+    def test_pu20b_seguimiento_usa_el_tramite_anterior(self):
+        respuesta = get_ai_resp(
+            "cuanto tarda",
+            "es",
+            history=[{"role": "user", "content": "y licenciada"}],
+            allow_ai=False,
+        )
+        self.assertIn("Tiempo estimado", respuesta)
+        self.assertNotIn("Costo:", respuesta)
 
     def test_pu21_intencion_desconocida(self):
         self.assertEqual(detect_intent("xyzabc"), "question")
