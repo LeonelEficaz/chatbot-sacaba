@@ -794,7 +794,7 @@ var UI = {
 };
 
 /* ===== STATE ===== */
-var S = { open: false, lang: 'es', busy: false, recording: false, recognition: null, hfPause: false, sttFallo: false, sttFinal: '', sttHeard: false, log: [], silent: false, silentFijo: false, embedded: false, voice: true, audio: null, speakSeq: 0, logoSrc: '/static/img/sami-gato.svg', handsFree: false, speaking: false, consultas: false, sttTimer: null, restartSTT: false, vozCola: [], vozActual: null, vozOcupada: false, vozGen: 0, presentado: false, presentando: false, bloqueado: false, autoListen: false, autoTurno: false, autoIntentos: 0, micListo: null, modoServidor: false, recLang: null, sttReintento: false, vozModelo: false, vozStt: false, vozNormaliza: false, conversacion: false, orbe: null, orbeSilencios: 0 };
+var S = { open: false, lang: (function () { try { return localStorage.getItem('sacaba_lang') === 'qu' ? 'qu' : 'es'; } catch (e) { return 'es'; } })(), busy: false, recording: false, recognition: null, hfPause: false, sttFallo: false, sttFinal: '', sttHeard: false, log: [], silent: false, silentFijo: false, embedded: false, voice: true, audio: null, speakSeq: 0, logoSrc: '/static/img/sami-gato.svg', handsFree: false, speaking: false, consultas: false, sttTimer: null, restartSTT: false, vozCola: [], vozActual: null, vozOcupada: false, vozGen: 0, presentado: false, presentando: false, bloqueado: false, autoListen: false, autoTurno: false, autoIntentos: 0, micListo: null, modoServidor: false, recLang: null, sttReintento: false, vozModelo: false, vozStt: false, vozNormaliza: false, conversacion: false, orbe: null, orbeSilencios: 0 };
 
 /* ===== AUDIO EFFECTS ===== */
 var AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1328,6 +1328,13 @@ function detectarComandoIdioma(texto) {
 
 function avisarIdioma(lang) {
     if (UI[lang] && UI[lang].idioma_corto) speakText(UI[lang].idioma_corto, lang, true);
+}
+
+function consultaDespuesDeIdioma(texto) {
+    return String(texto == null ? '' : texto).trim().replace(
+        /^(?:sami[\s,]*)?(?:por favor\s+)?(?:habla|hablas|hablar|háblame|hablame|responde|respóndeme|contesta|cámbiate|cambia|ponte)\s+(?:en\s+|al\s+|hacia\s+)?(?:quechua|quichua|qhichwa|runasimi|kichwa|kechua|español|espanol|castellano)\s*(?:[,;:.\-]\s*|y\s+)?/i,
+        ''
+    ).trim();
 }
 
 function switchLang(lang, quiet, ack) {
@@ -2317,14 +2324,18 @@ function sendToAI(text, meta) {
     // sin consultar a la IA (antes respondia que no sabia).
     var cmdLang = detectarComandoIdioma(text);
     if (cmdLang) {
+        var consulta = consultaDespuesDeIdioma(text);
         switchLang(cmdLang, true, false);
-        addMsg(UI[cmdLang].idioma_ack, 'bot');
-        S.log.push({ type: 'user', text: text });
-        S.log.push({ type: 'bot', query: text, resp: UI[cmdLang].idioma_ack, respLang: cmdLang });
-        playSound('message');
-        S.busy = false;
-        setTimeout(showConsultaBtn, 450);
-        return;
+        if (!consulta) {
+            addMsg(UI[cmdLang].idioma_ack, 'bot');
+            S.log.push({ type: 'user', text: text });
+            S.log.push({ type: 'bot', query: text, resp: UI[cmdLang].idioma_ack, respLang: cmdLang });
+            playSound('message');
+            S.busy = false;
+            setTimeout(showConsultaBtn, 450);
+            return;
+        }
+        text = interpretarQuechua(consulta);
     }
     var porVoz = !!(meta && meta.porVoz);
     var vozQuechua = porVoz && looksQuechua(text);
@@ -3062,6 +3073,7 @@ function greet() {
 
 function applyLanguageUI(lang) {
     S.lang = lang;
+    try { localStorage.setItem('sacaba_lang', lang); } catch (e) {}
     var title = document.getElementById('cw-title');
     if (title) title.textContent = UI[lang].title;
     var sub = document.getElementById('cw-sub');
