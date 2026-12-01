@@ -1435,43 +1435,109 @@ def hablado_quechua(texto):
 # ---------------------------------------------------------------------
 # COMANDOS DE IDIOMA ("habla quechua", "responde en castellano"...)
 # ---------------------------------------------------------------------
-_LANG_QU_RE = re.compile(
-    r"\b(?:habla|hablas|hablar|hablame|hablenos|responde|respondeme|contesta|contestame|"
-    r"cambia|cambiate|ponte|parla|rimay|rimaykuy|rimaykuway|rimariy|rimasunchik)\b"
-    r"[^.!?\n]{0,40}\b(?:quechua|quichua|qhichwa|qhechwa|runasimi|kichwa|kechua)\b"
-    r"|\b(?:en|al|hacia)\s+(?:quechua|quichua|qhichwa|runasimi|kichwa|kechua)\b"
-    r"|\b(?:quechuapi|quechuata|runasimipi)\b",
+_IDIOMA_QU = (r"(?:quechua|quichua|qhichwa|qhechwa|qechwa|runasimi|kichwa|kechua|"
+              r"kechwa|quechuapi|quechuata|runasimipi)")
+_IDIOMA_ES = r"(?:espanol|castellano|castellanopi)"
+_IDIOMA_TXT = r"(?:" + _IDIOMA_QU + r"|" + _IDIOMA_ES + r")"
+
+# Verbos con los que el ciudadano pide el idioma. Solo formas imperativas o
+# de primera persona: "¿atienden en quechua?" pregunta por el servicio y no
+# debe cambiar la conversacion.
+_VERBO_IDIOMA = (
+    r"(?:hablar(?:e|emos|a|as|an|on)?|hablo|hablas|habla|hablemos|hablenos|"
+    r"hablame|hablenme|hables|hablen|responde(?:r|me|nos)?|respondeme|"
+    r"contest(?:a|ar|ame|enme|en)|atiendeme|atiendenos|atiendes|atenderas|"
+    r"seguimos|sigamos|continua(?:mos|r)?|pasemos|pasamos|pasa|"
+    r"prefiero|preferiria|cambi(?:a|ate|aremos|emos)|ponte|"
+    r"rimay|rimaykuy|rimaykuway|rimasaq|rimariy|rimasunchik|rimanki|rimanayki|"
+    r"parlanki|parlankichu|parlaway|parluyki|parlashun)"
+)
+
+# "desde ahora", "de ahora en adelante", "a partir de hoy"...
+_PREFIJO_TIEMPO = (
+    r"(?:(?:desde|de)\s+(?:hoy|ahora|este\s+momento)(?:\s+en\s+adelante)?"
+    r"|a\s+partir\s+de\s+(?:hoy|ahora)"
+    r"|de\s+ahora\s+en\s+adelante"
+    r"|en\s+adelante)"
+)
+
+_RE_CMD_VERBO = re.compile(
+    r"\b" + _VERBO_IDIOMA + r"\b[\s,;:.\-]*(?:por\s+favor[\s,;:.\-]*)?"
+    r"(?:a|en|al|hacia)?\s*(?P<idioma>" + _IDIOMA_TXT + r")\b",
     re.IGNORECASE,
 )
-_LANG_ES_RE = re.compile(
-    r"\b(?:habla|hablar|hablame|hablenos|responde|respondeme|contesta|contestame|"
-    r"cambia|cambiate|ponte|parla)\b[^.!?\n]{0,40}\b(?:espanol|castellano)\b"
-    r"|\b(?:en|al)\s+(?:espanol|castellano)\b",
+_RE_CMD_PREFIJO = re.compile(
+    _PREFIJO_TIEMPO + r"[\s,;:.\-]*(?:(?:" + _VERBO_IDIOMA + r")[\s,;:.\-]*)?"
+    r"(?:(?:solo|solamente|nada\s+mas|nomas)\s+)?(?:a|en|al|hacia)?\s*"
+    r"(?P<idioma>" + _IDIOMA_TXT + r")\b",
     re.IGNORECASE,
 )
+_RE_CMD_EN = re.compile(
+    r"\b(?:en|al|hacia)\s+(?P<idioma>" + _IDIOMA_TXT + r")\b",
+    re.IGNORECASE,
+)
+_RE_CMD_SUELTO = re.compile(
+    r"^(?:sami[,\s]*)?(?:(?:solo|solamente|nada\s+mas|nomas)\s+)?"
+    r"(?P<idioma>" + _IDIOMA_TXT + r")"
+    r"(?:[\s,]*(?:por\s+favor|nomas|no\s+mas|siempre|pues))?[\s.!?]*$",
+    re.IGNORECASE,
+)
+
 # "¿Como se dice carnet en quechua?" pide una traduccion, no un cambio de pagina.
 _NO_ES_COMANDO = re.compile(
-    r"\b(?:como se dice|como digo|traduce|traducir|traduccion|significa|"
-    r"que significa)\b",
+    r"\b(?:como\s+se\s+dice|como\s+digo|como\s+se\s+escribe|traduce|traducir|"
+    r"traduccion|traductor|significa|que\s+significa|que\s+es|que\s+son|"
+    r"aprender|aprendo|clases|curso|examen|"
+    r"hay|atienden|tienen|aceptan|hablan|funciona|trabajan|se\s+puede|no\s+me\s+hables|"
+    r"no\s+hables|no\s+hablen)\b",
     re.IGNORECASE,
 )
-_LANG_QU_PALABRAS = ("quechua", "quichua", "qhichwa", "qhechwa", "runasimi",
-                     "kichwa", "kechua")
-_LANG_ES_PALABRAS = ("espanol", "castellano")
+# "en quechua" a secas solo cuenta si no es una pregunta de contenido.
+_INTERROGATIVO = re.compile(
+    r"\?|\b(?:que|cual|cuales|cuanto|cuanta|cuantos|cuantas|donde|cuando|como|"
+    r"quien|quienes|hay|atienden|tienen|aceptan|hablan|saber|preguntar)\b",
+    re.IGNORECASE,
+)
+
+_LANG_QU_PALABRAS = ("quechua", "quichua", "qhichwa", "qhechwa", "qechwa", "runasimi",
+                     "kichwa", "kechua", "kechwa", "quechuapi", "quechuata", "runasimipi")
+_LANG_ES_PALABRAS = ("espanol", "castellano", "castellanopi")
 # Formas foneticas canonicas: cubren lo que el dictado escribe ("quehua",
 # "kishua", "llamasimi") sin repetir la lista letra por letra.
 _LANG_QU_CANON = {canon_qu(p) for p in _LANG_QU_PALABRAS} | {
     "kechua", "kichwa", "kikwa", "runasimi", "llamasimi", "qeswa", "keswa"}
 _LANG_ES_CANON = {canon_qu(p) for p in _LANG_ES_PALABRAS}
+# Comparacion directa (sin la canonizacion fonetica) para la palabra capturada.
+_LANG_QU_NORM = {normalize(p) for p in _LANG_QU_PALABRAS}
+_LANG_ES_NORM = {normalize(p) for p in _LANG_ES_PALABRAS}
 # Pedidos de hablar en quechua tal como los devuelve el reconocedor castellano.
 _QU_HABLAR = ("parlankichu", "parlankiman", "parlanki", "parlashun", "parlaway",
               "parlami", "parluyki", "parlasqayki", "parlanayki", "rimasunchik",
               "rimanayki", "rimakuy", "rimariy", "rimanqi", "rimaykuy")
 _CANON_HABLAR = [canon_qu(w) for w in _QU_HABLAR]
 
+# Palabras que pueden quedar sueltas alrededor de la orden ("Sami, habla
+# quechua por favor") y no son una consulta.
+_RELLENO_COMANDO = re.compile(
+    r"^(?:(?:sami|oye|hola|por\s+favor|gracias|ahora|entonces|y|e|pero|amigo|amiga|"
+    r"senor|senora|don|dona|hermano|hermana|me|te|nos|ya|pues|ok|dale|quiero|"
+    r"quisiera|deseo|gustaria|puedes|podrias|nomas|siempre)[\s,;:.\-]*)",
+    re.IGNORECASE,
+)
+_PALABRAS_RELLENO = {
+    "", "sami", "oye", "hola", "gracias", "amigo", "amiga", "senor", "senora",
+    "don", "dona", "hermano", "hermana", "me", "te", "nos", "ya", "pues", "ok",
+    "dale", "porfavor", "ahi", "va", "listo", "quiero", "quisiera", "deseo",
+    "nomas", "siempre", "gustaria",
+}
+
 LANG_ACK = {
-    "es": "\u00a1Listo! Desde ahora te hablo en **espa\u00f1ol**. \u00bfEn qu\u00e9 te ayudo?",
-    "qu": "\u00a1Ar\u00ed! Kunanmanta **quechua**pi rimasaq. \u00bfImawan yanapaykayman?",
+    "es": ("\u00a1Con gusto! Desde ahora te hablo en **espa\u00f1ol** y as\u00ed seguir\u00e9 "
+           "hasta que me pidas cambiar. Puedo ayudarte con tr\u00e1mites, requisitos, "
+           "costos, oficinas, horarios y multas de Sacaba. \u00bfQu\u00e9 necesitas saber?"),
+    "qu": ("\u00a1Ar\u00ed, kusikuywan! Kunanmanta **quechua**pi rimasaq. Tr\u00e1mites, "
+           "requisitokuna, qullqi, oficinas, yanapay pacha, multakunamanta Sacabapi "
+           "yanapayta atiymi. \u00bfImata yachay munanki?"),
 }
 LANG_ACK_CORTO = {
     "es": "Ahora te hablo en espa\u00f1ol.",
@@ -1492,31 +1558,88 @@ GENERAL_FALLBACK = {
 }
 
 
+def _normalizar_con_mapa(texto):
+    """Normaliza (minusculas, sin tildes) conservando el indice original.
+
+    Asi la orden de idioma se busca con reglas sencillas pero el texto que se
+    devuelve al cliente mantiene su ortografia (tildes, mayusculas, \u00f1)."""
+    plano = []
+    mapa = []
+    for i, ch in enumerate(texto):
+        base = "".join(c for c in unicodedata.normalize("NFD", ch.lower())
+                       if not unicodedata.combining(c))
+        for b in base:
+            plano.append(b)
+            mapa.append(i)
+    return "".join(plano), mapa
+
+
+def parse_lang_command(text):
+    """Separa una orden de idioma de la consulta que la acompa\u00f1a.
+
+    Devuelve ``(idioma, resto)``. ``idioma`` es 'qu'/'es' solo cuando el
+    ciudadano lo pide de forma explicita ("habla quechua", "desde ahora
+    hablar\u00e9 quechua", "en espa\u00f1ol por favor"); ``resto`` es lo que
+    queda de la frase para responder en el nuevo idioma ("... y dime el
+    costo de la licencia"). Si no hay orden devuelve ``(None, texto)``.
+    """
+    original = re.sub(r"\s+", " ", str(text or "")).strip()
+    if not original:
+        return None, original
+    plano, mapa = _normalizar_con_mapa(original)
+    if _NO_ES_COMANDO.search(plano):
+        return None, original
+
+    candidatos = []
+    for patron in (_RE_CMD_PREFIJO, _RE_CMD_VERBO):
+        encontrado = patron.search(plano)
+        if encontrado:
+            candidatos.append(encontrado)
+    # "en quechua" / "en espa\u00f1ol" a secas: solo si es una frase corta y no
+    # una pregunta sobre el servicio o la palabra.
+    if not candidatos and len(plano.split()) <= 6 and not _INTERROGATIVO.search(plano):
+        encontrado = _RE_CMD_EN.search(plano)
+        if encontrado:
+            candidatos.append(encontrado)
+    if not candidatos:
+        encontrado = _RE_CMD_SUELTO.search(plano)
+        if encontrado:
+            candidatos.append(encontrado)
+    if not candidatos:
+        return None, original
+
+    # Si hay varias, manda la que aparece primero en la frase.
+    orden = min(candidatos, key=lambda m: m.start())
+    idioma = normalize(orden.group("idioma"))
+    if (idioma in _LANG_QU_NORM or idioma in _LANG_QU_CANON
+            or canon_qu(idioma) in _LANG_QU_CANON):
+        lang = "qu"
+    else:
+        lang = "es"
+    ini = mapa[orden.start()]
+    fin = mapa[orden.end() - 1] + 1
+    resto = (original[:ini] + " " + original[fin:]).strip()
+    resto = re.sub(r"^[\s,;:.\-\u2013\u2014!?\u00bf\u00a1]+", "", resto)
+    for _ in range(3):
+        limpio = _RELLENO_COMANDO.sub("", resto).strip()
+        limpio = re.sub(r"^[\s,;:.\-\u2013\u2014!?\u00bf\u00a1]+", "", limpio)
+        if limpio == resto:
+            break
+        resto = limpio
+    resto = resto.strip()
+    palabras = resto.split()
+    if len(palabras) <= 1:
+        suelta = normalize(resto).strip(" .,;:!?\u00bf\u00a1")
+        if suelta in _PALABRAS_RELLENO:
+            resto = ""
+    if not re.search(r"[a-z0-9]", normalize(resto)):
+        resto = ""
+    return lang, resto
+
+
 def detect_lang_command(text):
     """Devuelve 'qu'/'es' si el ciudadano pide cambiar el idioma, o None."""
-    if not isinstance(text, str):
-        return None
-    t = normalize(text)
-    if not t or len(t.split()) > 8:
-        return None
-    if _NO_ES_COMANDO.search(t):
-        return None
-    k = canon_qu(text)
-    palabras = re.findall(r"[a-z]+", t)
-    si = [canon_qu(p) for p in palabras]
-    if len(palabras) <= 3:
-        if any(p in _LANG_QU_CANON for p in si):
-            return "qu"
-        if any(p in _LANG_ES_CANON for p in si):
-            return "es"
-    if _LANG_QU_RE.search(t) or _LANG_QU_RE.search(k):
-        return "qu"
-    if _LANG_ES_RE.search(t) or _LANG_ES_RE.search(k):
-        return "es"
-    # "¿hablas quechua?" dictado: parlankichu, rimasunchik...
-    if any(_cerca(p, _CANON_HABLAR) for p in si if len(p) >= 5):
-        return "qu"
-    return None
+    return parse_lang_command(text)[0]
 
 
 # ---------------------------------------------------------------------
@@ -1616,20 +1739,47 @@ _QU_FIX = {
 }
 
 
+_CLASES_ACENTO = {
+    "a": "a\u00e1Aa\u00c1", "e": "e\u00e9E\u00c9", "i": "i\u00edI\u00cd",
+    "o": "o\u00f3O\u00d3", "u": "u\u00faU\u00da",
+}
+
+
+def _patron_insensible(frase):
+    """Regex que encuentra la frase con o sin tildes y en cualquier caja.
+
+    Las claves de ``_QU_FRASES`` estan normalizadas (sin tildes); este patron
+    permite compararlas contra el texto original sin destruir la ortografia
+    castellana que se devuelve al ciudadano."""
+    partes = []
+    for ch in frase:
+        letras = _CLASES_ACENTO.get(ch)
+        if letras:
+            partes.append("[" + letras + "]")
+        elif ch == " ":
+            partes.append(r"\s+")
+        else:
+            partes.append(re.escape(ch))
+    return "".join(partes)
+
+
 def interpret_quechua(text):
     """Reescribe el quechua que el dictado separa o escribe a la castellana.
 
     Une los sufijos que el reconocedor separa ("multa cuna" -> "multakuna"),
     corrige grafias frecuentes ("kechua" -> "quechua") y arma frases que se
-    dictan por partes ("may pi" -> "maypi"). No toca el espanol comun.
+    dictan por partes ("may pi" -> "maypi"). No toca el espanol comun: las
+    tildes, mayusculas y palabras castellanas se conservan tal como llegaron.
     """
     if not isinstance(text, str):
         return "" if text is None else str(text)
-    # Quitar tildes antes de comparar frases del dictado: "trámite cunatana"
-    # y "tramite cunatana" deben recorrer exactamente la misma ruta.
-    t = normalize(re.sub(r"\s+", " ", text.strip()))
-    if not t:
-        return t
+    original = re.sub(r"\s+", " ", text.strip())
+    if not original:
+        return original
+    # Se transforma el texto ORIGINAL y solo se normaliza para consultar las
+    # tablas: antes se devolvia todo en minusculas y sin tildes, y el
+    # "interpretado" le mostraba al ciudadano "¿donde esta la oficina?".
+    t = original
 
     def _arreglar(m):
         rep = _QU_FIX.get(normalize(m.group(0)))
@@ -1638,7 +1788,7 @@ def interpret_quechua(text):
     t = re.sub(r"[A-Za-z\u00c1\u00c9\u00cd\u00d3\u00da\u00d1\u00e1\u00e9\u00ed\u00f3\u00fa\u00f1]+",
                _arreglar, t)
     for mal in sorted(_QU_FRASES, key=len, reverse=True):
-        t = re.sub(r"(?<![a-z\u00e1\u00e9\u00ed\u00f3\u00fa\u00f1])" + re.escape(mal) +
+        t = re.sub(r"(?<![a-z\u00e1\u00e9\u00ed\u00f3\u00fa\u00f1])" + _patron_insensible(mal) +
                    r"(?![a-z\u00e1\u00e9\u00ed\u00f3\u00fa\u00f1])",
                    _QU_FRASES[mal], t, flags=re.IGNORECASE)
 
