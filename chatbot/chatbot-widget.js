@@ -1092,7 +1092,7 @@ function startLiveSTT(SR) {
         var msg = (S.sttFinal || '').trim();
         S.sttFinal = '';
         if (!S.sttHeard) {
-            addMsg("No pude escuchar nada. Intenta de nuevo hablando mas claro.", 'bot');
+            addMsg("Perdón, no te escuché bien. ¿Me lo repites?", 'bot');
             return;
         }
         if (msg) {
@@ -1167,7 +1167,7 @@ function processAudio() {
             }
             var text = data.text || '';
             if (!text.trim()) {
-                addMsg("No pude escuchar nada. Intenta de nuevo hablando mas claro.", 'bot');
+                addMsg("Perdón, no te escuché bien. ¿Me lo repites?", 'bot');
                 return;
             }
             document.getElementById('cw-msgs').lastChild.remove();
@@ -1306,7 +1306,7 @@ function speakText(text, lang) {
     // Voz conversacional natural: velocidad un poco mas lenta y tono calido,
     // para que la voz (Sabina/Helena/Google) se entienda con claridad.
     var qu = lang === 'qu';
-    utterance.rate = qu ? 0.92 : 0.96;
+    utterance.rate = qu ? 0.96 : 1.0;
     utterance.pitch = 1.02;
     var v = pickEspVoice(qu);
     if (v) {

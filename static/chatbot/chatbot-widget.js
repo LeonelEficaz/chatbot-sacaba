@@ -728,15 +728,15 @@ var UI = {
         consultas_volver: "\u2190 Volver",
         consulta_prefijo: "Quiero consultar sobre ",
         escuchando: "Te escucho...",
-        no_entendi: "No pude escuchar bien. \u00bfMe lo repites, por favor?",
+        no_entendi: "Perd\u00f3n, no te entend\u00ed bien. \u00bfMe lo repites?",
         manos_libres_on: "Modo manos libres activo. Di \u00abSami...\u00bb y te escucho.",
         manos_libres_off: "Modo manos libres desactivado.",
         voz_off: "Conversaci\u00f3n terminada. Aqu\u00ed abajo queda lo que te respond\u00ed.",
-        voz_caida: "Se cort\u00f3 el internet para escuchar tu voz. Puedes seguir escribiendo.",
-        voz_silencio: "Te escuch\u00e9 poco. Cuando quieras, vuelve a tocar el bot\u00f3n de manos libres.",
+        voz_caida: "Perd\u00f3n, se interrumpi\u00f3 la voz. Puedes seguir escribi\u00e9ndome.",
+        voz_silencio: "Perd\u00f3n, no te escuch\u00e9 bien. Int\u00e9ntalo otra vez cuando quieras.",
         voz_escuchando: "Escuchando...",
         voz_grabando: "Un momento...",
-        voz_pensando: "Pensando...",
+        voz_pensando: "Dame un segundo...",
         wake_ack: "\u00bfS\u00ed? Te escucho.",
         stop_ack: "Listo, me quedo en silencio. \ud83d\ude0a",
         mic_denegado: "No tengo permiso para usar el micr\u00f3fono. Toca el candado de la barra de direcciones, permite el micr\u00f3fono y vuelve a intentar.",
@@ -768,15 +768,15 @@ var UI = {
         consultas_volver: "\u2190 Kutiy",
         consulta_prefijo: "Tapuyta munani kaymanta: ",
         escuchando: "Uyarishayki...",
-        no_entendi: "Allinta uyarirqanichu. \u00bfKutin niway, ama hina kaspa?",
+        no_entendi: "Pampachay, allinta manan uyarirqanichu. \u00bfKutin niway?",
         manos_libres_on: "Manos libres kachkan. \u00abSami...\u00bb niy, uyarisqayki.",
         manos_libres_off: "Manos libres wa\u00f1uchisqa.",
         voz_off: "Rimay tukukun. Kay uranpi qipan imaynatas kutichishasqayki.",
-        voz_caida: "Internet sayarurqan vozniyta uyawayta. Qillqayllawanmi sarwayta atinki.",
-        voz_silencio: "Pisillatam uyarqayki. Yumaptiki, manos libres botonta huk kutillata maqaway.",
+        voz_caida: "Pampachay, vozqa sayarurqan. Qillqaywanmi kutichiyta atinki.",
+        voz_silencio: "Pampachay, manan allinta uyarirqanichu. Huk kutita ruwariy.",
         voz_escuchando: "Uyarisqayki...",
         voz_grabando: "Huk ratullla...",
-        voz_pensando: "Yuyayisqayki...",
+        voz_pensando: "Huk ratullata suyay...",
         wake_ack: "\u00bfAr\u00ed? Uyarishayki.",
         stop_ack: "Ar\u00ed, ch'inlla\u00f1a kasqani. \ud83d\ude0a",
         mic_denegado: "Micr\u00f3fonoq permisonniyuq kani\u00f1achu. Barra de direccionespi candadota kichay, micr\u00f3fonota saqilliy, hinaspa kutiy.",
@@ -2624,13 +2624,13 @@ function speakBrowser(texto, lang, seq) {
             if (cortado() || i >= trozos.length) { resolve(); return; }
             var trozo = trozos[i++];
             var u = new SpeechSynthesisUtterance(qu ? adaptarQuechua(trozo) : trozo);
-            u.rate = qu ? 0.88 : 1.03;
+            u.rate = qu ? 0.94 : 1.03;
             u.pitch = qu ? 1 : 1.04;
             u.volume = 1;
             var v = pickEspVoice(qu);
             if (v) { u.voice = v; u.lang = v.lang; }
             else { u.lang = 'es-BO'; }
-            u.onend = u.onerror = function () { setTimeout(hablar, qu ? 260 : 70); };
+            u.onend = u.onerror = function () { setTimeout(hablar, qu ? 120 : 70); };
             window.speechSynthesis.speak(u);
         }
         if (!window.speechSynthesis.getVoices().length) {
@@ -2811,7 +2811,7 @@ function hablarItem(item, gen, fin) {
 
     // Se piden todas las frases a la vez: la primera suena en ~1 s y las
     // demas ya estan listas mientras se reproduce la anterior.
-    var trozos = trocearVoz(item.texto, 110);
+    var trozos = trocearVoz(item.texto, 180);
 
     // Voz natural del equipo: sin red y sin sintesis, asi que la respuesta
     // suena en cuanto llega el texto.

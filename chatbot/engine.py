@@ -2071,6 +2071,11 @@ _SAMI_PERSONA = (
     "- Si respondes en quechua, usa runasimi boliviano claro y natural, con los prestamos "
     "del espanol que la gente usa a diario (carnet, licencia, tramite, oficina, multa) "
     "cuando sean mas claros. No mezcles frases enteras en espanol.\n"
+    "- En una conversacion por voz habla como una persona: responde primero y de forma "
+    "breve, sin encabezados, fuentes, bloques, enlaces ni frases ceremoniosas. No repitas "
+    "el saludo en cada turno. Si no entendiste, di simplemente «Perdon, no te entendi "
+    "bien. Puedes repetirlo?» y no inventes una respuesta. Si te equivocas, reconoce el "
+    "error con naturalidad y corrige el dato.\n"
 )
 
 
@@ -2261,8 +2266,10 @@ _ORDEN_AUDIO_BASE = (
     "escribelo con ortografia quechua: q, j, k, w, apostrofo en las "
     "glotalizadas (p'unchay) y los sufijos PEGADOS a la palabra "
     "(multakuna, ruwanayki, carnetyki), nunca separados.>\n"
-    "RESPUESTA: <la respuesta al ciudadano en ESPANOL claro y calido, 2 a 5 "
-    "frases, con los datos municipales de la base de conocimiento.>"
+    "RESPUESTA: <la respuesta al ciudadano en ESPANOL claro, calido y conversacional, "
+    "1 a 3 frases; responde primero lo que pregunto, sin encabezados, fuentes, enlaces "
+    "ni frases ceremoniosas. Si no se entiende, escribe exactamente una disculpa breve "
+    "y pide que repita, sin inventar. Usa los datos municipales de la base.>"
 )
 
 # El quechua se pide como bloque aparte y obligatorio: la traduccion es un paso
@@ -2272,7 +2279,8 @@ _ORDEN_AUDIO_QU = (
     "frase. Sufijos pegados (-kuna, -pi, -ta, -manta, -paq, -wan, -qa, -chu, "
     "-yki) y los prestamos del espanol que la gente usa a diario (carnet, "
     "tramite, multa, oficina, horario) dentro de la frase quechua. No dejes "
-    "ninguna frase en espanol.>"
+    "ninguna frase en espanol. La respuesta final debe sonar cotidiana y breve, no como "
+    "una traduccion literal ni una explicacion academica.>"
 )
 
 
